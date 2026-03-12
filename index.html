@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>포트폴리오 — 양새람</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0D0D0D;
+    --white: #FAFAF8;
+    --gray-100: #F2F2F0;
+    --gray-300: #D4D4CF;
+    --gray-500: #8C8C87;
+    --gray-700: #4A4A47;
+    --accent: #1A56DB;
+    --accent-light: #EBF0FF;
+    --warn: #E85D04;
+    --warn-light: #FFF8F4;
+    /* IBM Plex Mono: 한글 fallback 없어서 굴림 안 떨어짐 */
+    --mono: 'IBM Plex Mono', 'Noto Sans KR', monospace;
+    --sans: 'Noto Sans KR', sans-serif;
+  }
+
+  body {
+    background: var(--gray-100);
+    font-family: var(--sans);
+    color: var(--black);
+    word-break: keep-all;
+  }
+
+  /* ── NAV ── */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(13,13,13,0.96);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    height: 52px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .nav-name {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.06em;
+  }
+  .nav-links {
+    display: flex;
+    gap: 4px;
+  }
+  .nav-link {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    padding: 6px 14px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+    border: none;
+    background: none;
+    text-decoration: none;
+  }
+  .nav-link:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .nav-link.active { color: #fff; background: var(--accent); }
+
+  /* ── SCROLL PROGRESS ── */
+  .progress-bar {
+    position: fixed;
+    top: 52px; left: 0;
+    height: 2px;
+    background: var(--accent);
+    width: 0%;
+    z-index: 101;
+    transition: width 0.1s linear;
+  }
+
+  /* ── PAGE ── */
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--white);
+    padding: 56px 48px 48px;
+    margin-bottom: 4px;
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+  }
+  .page.visible { opacity: 1; transform: translateY(0); }
+  .page:last-child { margin-bottom: 0; }
+
+  /* ── TOP LABEL ── */
+  .top-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .top-label .num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--gray-500);
+    letter-spacing: 0.08em;
+  }
+  .top-label .divider { width: 40px; height: 1px; background: var(--gray-300); }
+  .top-label .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    border-top: 2px solid var(--black);
+    padding-top: 28px;
+    margin-bottom: 32px;
+  }
+  .hero-company {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gray-500);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .hero-title {
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--black);
+  }
+  .hero-title em { font-style: normal; color: var(--accent); }
+
+  /* ── METRICS ── */
+  .metrics {
+    display: flex;
+    border: 1.5px solid var(--black);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .metric {
+    flex: 1;
+    padding: 16px 18px;
+    border-right: 1.5px solid var(--black);
+    background: var(--white);
+  }
+  .metric:last-child { border-right: none; }
+  .metric:first-child { background: var(--black); }
+  .metric:first-child .metric-val { color: var(--white); }
+  .metric:first-child .metric-label { color: var(--gray-300); }
+  .metric-val {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 5px;
+  }
+  .metric-label { font-size: 10px; color: var(--gray-500); letter-spacing: 0.06em; font-family: var(--sans); }
+
+  /* ── SECTION HEADING ── */
+  .section-heading {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    margin-bottom: 12px;
+  }
+
+  /* ── IMAGE PLACEHOLDER ── */
+  .img-placeholder {
+    width: 100%;
+    background: var(--gray-100);
+    border: 1.5px dashed var(--gray-300);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--gray-500);
+    font-size: 11px;
+    font-family: var(--sans);
+    text-align: center;
+    padding: 16px;
+  }
+  .img-placeholder svg { opacity: 0.35; }
+  .img-placeholder span { opacity: 0.6; line-height: 1.6; }
+
+  /* ── SPLIT LAYOUT ── */
+  .split {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 28px;
+    align-items: stretch;
+  }
+  .split.col-3-2 { grid-template-columns: 3fr 2fr; }
+  .split.col-2-3 { grid-template-columns: 2fr 3fr; }
+  .split-text { display: flex; flex-direction: column; gap: 12px; }
+
+  /* ── FLOW ── */
+  .flow {
+    display: flex;
+    border: 1.5px solid var(--black);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .flow-step {
+    flex: 1;
+    padding: 13px 10px;
+    background: var(--white);
+    border-right: 1px solid var(--gray-300);
+    position: relative;
+    text-align: center;
+  }
+  .flow-step:last-child { border-right: none; }
+  .flow-step.highlight { background: var(--accent); }
+  .flow-step.highlight .step-label,
+  .flow-step.highlight .step-desc { color: var(--white); }
+  .flow-step::after {
+    content: '→';
+    position: absolute;
+    right: -9px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    color: var(--gray-500);
+    z-index: 2;
+    background: var(--white);
+    padding: 0 1px;
+  }
+  .flow-step.highlight::after { background: var(--accent); color: rgba(255,255,255,0.6); }
+  .flow-step:last-child::after { display: none; }
+  .step-label { font-size: 10px; font-weight: 700; color: var(--black); margin-bottom: 3px; font-family: var(--sans); }
+  .step-desc { font-size: 9.5px; color: var(--gray-500); line-height: 1.4; font-family: var(--sans); }
+
+  /* ── BEFORE/AFTER ── */
+  .before-after { display: flex; align-items: center; gap: 10px; }
+  .ba-box {
+    flex: 1; padding: 12px 14px;
+    border-radius: 4px;
+    border: 1.5px solid var(--gray-300);
+  }
+  .ba-box.before { background: var(--gray-100); }
+  .ba-box.after  { border-color: var(--accent); background: var(--accent-light); }
+  .ba-tag {
+    font-family: var(--mono);
+    font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--gray-500); margin-bottom: 4px;
+  }
+  .ba-box.after .ba-tag { color: var(--accent); }
+  .ba-val { font-family: var(--mono); font-size: 20px; font-weight: 500; color: var(--black); }
+  .ba-box.after .ba-val { color: var(--accent); }
+  .ba-desc { font-size: 10px; color: var(--gray-500); margin-top: 2px; font-family: var(--sans); }
+  .ba-arrow { font-size: 18px; color: var(--gray-300); flex-shrink: 0; }
+
+  /* ── 3COL ── */
+  .three-col {
+    display: flex; gap: 2px;
+    background: var(--black);
+    border: 1.5px solid var(--black);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .logic-box { flex: 1; background: var(--white); padding: 18px 16px; }
+  .logic-num {
+    font-family: var(--mono);
+    font-size: 24px; font-weight: 500; color: var(--gray-300); line-height: 1; margin-bottom: 8px;
+  }
+  .logic-title { font-size: 13px; font-weight: 700; color: var(--black); margin-bottom: 5px; font-family: var(--sans); }
+  .logic-desc { font-size: 11px; color: var(--gray-700); line-height: 1.65; font-family: var(--sans); }
+  .logic-desc strong { color: var(--black); font-weight: 700; }
+
+  .decision-box { flex: 1; background: var(--accent-light); padding: 18px 16px; }
+  .decision-tag {
+    font-family: var(--mono);
+    font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 8px;
+  }
+  .decision-from { font-size: 12px; color: var(--gray-500); text-decoration: line-through; margin-bottom: 3px; font-family: var(--sans); }
+  .decision-to   { font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 6px; font-family: var(--sans); }
+  .decision-reason { font-size: 11px; color: var(--gray-700); line-height: 1.6; font-family: var(--sans); }
+
+  /* ── 2COL PROBLEM ── */
+  .two-col {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+    background: var(--black);
+    border: 1.5px solid var(--black); border-radius: 4px; overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .problem-box { background: var(--gray-100); padding: 18px 20px; }
+  .problem-box-label {
+    font-family: var(--mono);
+    font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--gray-500); margin-bottom: 6px;
+  }
+  .problem-box-val { font-size: 13px; font-weight: 700; color: var(--black); line-height: 1.4; margin-bottom: 5px; font-family: var(--sans); }
+  .problem-box-desc { font-size: 11px; color: var(--gray-700); line-height: 1.6; font-family: var(--sans); }
+
+  /* ── RESULT ROW ── */
+  .result-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .result-card { border: 1.5px solid var(--black); border-radius: 4px; overflow: hidden; }
+  .result-card-header {
+    background: var(--black); padding: 8px 14px;
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-300);
+  }
+  .result-card-body { padding: 14px; }
+  .result-ba { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .result-ba-val { font-family: var(--mono); font-size: 18px; font-weight: 500; }
+  .result-ba-val.before { color: var(--gray-500); }
+  .result-ba-val.after  { color: var(--accent); }
+  .result-ba-arrow { font-size: 13px; color: var(--gray-300); }
+  .result-ba-desc { font-size: 11px; color: var(--gray-500); font-family: var(--sans); }
+  .insight-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .insight-tag {
+    font-size: 10px; padding: 3px 8px; border-radius: 2px;
+    background: var(--accent-light); color: var(--accent); font-weight: 500; font-family: var(--sans);
+  }
+
+  /* ── BETA ROW ── */
+  .beta-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px;
+    background: var(--black); border: 1.5px solid var(--black); border-radius: 4px; overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .beta-box { background: var(--white); padding: 18px 16px; text-align: center; }
+  .beta-box:first-child { background: var(--black); }
+  .beta-num { font-family: var(--mono); font-size: 28px; font-weight: 500; color: var(--accent); line-height: 1; margin-bottom: 5px; }
+  .beta-box:first-child .beta-num { color: var(--white); }
+  .beta-label { font-size: 11px; color: var(--gray-500); font-family: var(--sans); }
+  .beta-box:first-child .beta-label { color: var(--gray-300); }
+  .beta-sub { font-size: 10px; color: var(--gray-500); margin-top: 3px; line-height: 1.4; font-family: var(--sans); }
+
+  /* ── 4 GRID CARDS ── */
+  .grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+    background: var(--black); border: 1.5px solid var(--black); border-radius: 4px; overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .card {
+    background: var(--white); padding: 22px 20px;
+    transition: background 0.2s;
+  }
+  .card:hover { background: #F5F8FF; }
+  .card.warn:hover { background: #FFF2EC; }
+  .card-label {
+    font-family: var(--mono);
+    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 10px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .card-label::before {
+    content: ''; display: inline-block;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent); flex-shrink: 0;
+  }
+  .card-title { font-size: 13px; font-weight: 700; color: var(--black); margin-bottom: 8px; line-height: 1.35; font-family: var(--sans); }
+  .card-body  { font-size: 12px; color: var(--gray-700); line-height: 1.75; font-family: var(--sans); }
+  .card-body strong { color: var(--black); font-weight: 700; }
+  .card.warn { background: var(--warn-light); }
+  .card.warn .card-label { color: var(--warn); }
+  .card.warn .card-label::before { background: var(--warn); }
+
+  /* ── FOOTER ── */
+  .footer-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 20px; border-top: 1px solid var(--gray-300);
+  }
+  .footer-name { font-size: 11px; color: var(--gray-500); font-weight: 500; font-family: var(--sans); }
+  .footer-page { font-family: var(--mono); font-size: 11px; color: var(--gray-300); }
+
+  /* ── SPACER for fixed nav ── */
+  .nav-spacer { height: 52px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <span class="nav-name">양새람 · Portfolio</span>
+  <div class="nav-links">
+    <a class="nav-link active" href="#p1">01 모두싸인</a>
+    <a class="nav-link" href="#p2">02 국민대신문</a>
+    <a class="nav-link" href="#p3">03 이콘모니</a>
+  </div>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+<div class="nav-spacer"></div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 1 — 모두싸인
+════════════════════════════════════════════ -->
+<div class="page" id="p1">
+
+  <div class="top-label">
+    <span class="num">PROJECT 01</span>
+    <div class="divider"></div>
+    <span class="tag">Process Improvement · AI Workflow</span>
+  </div>
+
+  <div class="hero">
+    <div class="hero-company">모두싸인 · 마케팅팀 인턴 · 2025.07 – 2025.10</div>
+    <h1 class="hero-title">콘텐츠 제작 시간을 <em>4배 단축</em>한<br>AI 워크플로우 설계</h1>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-val" data-count="to" data-from="120" data-to="30" data-suffix="m">30m</div>
+      <div class="metric-label">콘텐츠 1건 제작 시간</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val" data-count="to" data-from="10000" data-to="50000" data-suffix="+" data-unit="만">5만+</div>
+      <div class="metric-label">블로그 월 방문자</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val" data-count="pct" data-to="120">CTR +120%</div>
+      <div class="metric-label">광고 소재 개선</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val">수주 2건</div>
+      <div class="metric-label">영업 기여</div>
+    </div>
+  </div>
+
+  <div class="split col-3-2">
+    <div class="split-text">
+      <div class="section-heading">워크플로우 변화</div>
+      <div class="flow">
+        <div class="flow-step">
+          <div class="step-label">기존</div>
+          <div class="step-desc">매번 수동<br>재입력</div>
+        </div>
+        <div class="flow-step highlight">
+          <div class="step-label">문제 정의</div>
+          <div class="step-desc">유형별 반복<br>비효율 발견</div>
+        </div>
+        <div class="flow-step highlight">
+          <div class="step-label">설계</div>
+          <div class="step-desc">Gem +<br>프롬프트</div>
+        </div>
+        <div class="flow-step highlight">
+          <div class="step-label">도입</div>
+          <div class="step-desc">노션 문서<br>+ 시연</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-label">결과</div>
+          <div class="step-desc">4배 속도<br>향상</div>
+        </div>
+      </div>
+      <div class="before-after">
+        <div class="ba-box before">
+          <div class="ba-tag">Before</div>
+          <div class="ba-val">2h</div>
+          <div class="ba-desc">콘텐츠 1건 · 수작업</div>
+        </div>
+        <div class="ba-arrow">→</div>
+        <div class="ba-box after">
+          <div class="ba-tag">After</div>
+          <div class="ba-val">30m</div>
+          <div class="ba-desc">AI Gem 워크플로우</div>
+        </div>
+      </div>
+    </div>
+    <div class="img-placeholder" style="min-height:200px;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <span>Gemini Gem 화면<br>캡처 삽입</span>
+    </div>
+  </div>
+
+  <div class="split col-2-3">
+    <div class="img-placeholder" style="min-height:200px;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <span>블로그 성과 화면<br>(방문자 그래프) 삽입</span>
+    </div>
+    <div class="grid" style="margin-bottom:0; height:100%;">
+      <div class="card">
+        <div class="card-label">배경 · 문제 원인</div>
+        <div class="card-title">하루 7개 콘텐츠,<br>기존 방식의 한계</div>
+        <div class="card-body">B2B 특성상 SEO 블로그 양적 승부 전략. <strong>효율화 먼저 입증 후 광고 업무 확장</strong>이라는 판단 하에 문제 해결 착수.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">고민과 시도</div>
+        <div class="card-title">툴 설계보다<br>팀 온보딩이 더 큰 과제</div>
+        <div class="card-body">유형별 시스템 프롬프트 정리 후 <strong>Gemini Gem 전용 AI 제작.</strong> 노션 캡처 설명서 제작 + 자리에서 직접 시연으로 팀 전파.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">배운 점</div>
+        <div class="card-title">프로세스 개선은<br>설계보다 도입이 더 어려움</div>
+        <div class="card-body"><strong>사용자가 막히는 지점을 직접 보고 문서화하는 것</strong>이 핵심. 설득과 온보딩이 설계만큼 중요하다는 인식.</div>
+      </div>
+      <div class="card warn">
+        <div class="card-label">가장 아쉬웠던 판단</div>
+        <div class="card-title">Gemini 단일 툴로만<br>구축한 것</div>
+        <div class="card-body">다시 한다면 <strong>Claude·GPT를 유형별로 비교 테스트</strong>한 뒤 최적 툴 선택. AI마다 글의 특색이 다름.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-row">
+    <span class="footer-name">양새람 · UX Research Operations Manager 지원</span>
+    <span class="footer-page">01 / 03</span>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 2 — 국민대신문
+════════════════════════════════════════════ -->
+<div class="page" id="p2">
+
+  <div class="top-label">
+    <span class="num">PROJECT 02</span>
+    <div class="divider"></div>
+    <span class="tag">Stakeholder Persuasion · Data-driven Improvement</span>
+  </div>
+
+  <div class="hero">
+    <div class="hero-company">국민대신문 · 미디어부 부장 · 2022.10 – 2024.03</div>
+    <h1 class="hero-title">표본 편향을 깨고 서베이 참여자를<br><em>8배 늘린</em> 교내 채널 개척</h1>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-val" data-count="to" data-from="100" data-to="800" data-suffix="+">800+</div>
+      <div class="metric-label">서베이 참여자 수</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val">최초 도입</div>
+      <div class="metric-label">학보사 K-Talk 최초 활용</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val" data-count="to" data-from="200" data-to="500" data-suffix="+">500+</div>
+      <div class="metric-label">SNS 팔로워</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val" data-count="pct" data-to="40.5">40.5%</div>
+      <div class="metric-label">독자 SNS 활성화 요구</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="problem-box">
+      <div class="problem-box-label">기존 방식의 한계</div>
+      <div class="problem-box-val">지인 연결 방식 → 100명 겨우 달성</div>
+      <div class="problem-box-desc">팀원 지인을 연결해도 100명을 겨우 넘기는 수준. 학생들이 학보사 존재 자체를 모르는 경우가 다수.</div>
+    </div>
+    <div class="problem-box">
+      <div class="problem-box-label">구조적 표본 편향</div>
+      <div class="problem-box-val">지인 기반 → 학부·위치 편중</div>
+      <div class="problem-box-desc">독자는 학생+교직원 전체인데, 지인 기반 표본은 특정 학부에 집중되는 구조적 편향 존재.</div>
+    </div>
+  </div>
+
+  <div class="section-heading">on국민 앱 K-Talk 도입을 위한 설득 논리</div>
+  <div class="three-col">
+    <div class="logic-box">
+      <div class="logic-num">01</div>
+      <div class="logic-title">정당성</div>
+      <div class="logic-desc">교내 다른 부서들도 <strong>동일한 레벨</strong>로 K-Talk 활용 중. 학보사가 못 쓸 이유 없음.</div>
+    </div>
+    <div class="logic-box">
+      <div class="logic-num">02</div>
+      <div class="logic-title">부가 효과</div>
+      <div class="logic-desc">K-Talk 입점 자체가 학보사를 <strong>단순 동아리 이상의 위치</strong>로 자연스럽게 알리는 효과.</div>
+    </div>
+    <div class="logic-box">
+      <div class="logic-num">03</div>
+      <div class="logic-title">표본 필요성</div>
+      <div class="logic-desc">학생+교직원 전체에 맞는 넓은 표본 확보 필요. <strong>무료이면서 도달 효과 최고</strong>인 수단.</div>
+    </div>
+  </div>
+
+  <div class="split col-3-2" style="margin-bottom:28px;">
+    <div class="result-row">
+      <div class="result-card">
+        <div class="result-card-header">서베이 · 1000호 기념</div>
+        <div class="result-card-body">
+          <div class="result-ba">
+            <span class="result-ba-val before">100명</span>
+            <span class="result-ba-arrow">→</span>
+            <span class="result-ba-val after">800명+</span>
+          </div>
+          <div class="result-ba-desc">on국민 K-Talk 최초 도입 · 사상 최대 참여</div>
+        </div>
+      </div>
+      <div class="result-card">
+        <div class="result-card-header">SNS 개편 · 팔로워</div>
+        <div class="result-card-body">
+          <div class="result-ba">
+            <span class="result-ba-val before">200명</span>
+            <span class="result-ba-arrow">→</span>
+            <span class="result-ba-val after">500명+</span>
+          </div>
+          <div class="result-ba-desc">서베이 인사이트 기반 개편</div>
+          <div class="insight-tags">
+            <span class="insight-tag">카드뉴스 다양화</span>
+            <span class="insight-tag">지면 PDF 추가</span>
+            <span class="insight-tag">팔로워 이벤트</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="img-placeholder" style="min-height:140px;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <span>서베이 결과 화면<br>(응답 그래프) 삽입</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-label">배경 · 문제 원인</div>
+      <div class="card-title">1000호 기념 서베이,<br>기존 방식으론 불가</div>
+      <div class="card-body">지인 연결 100명 한계 + 특정 학부 편중. <strong>더 넓고 정확한 독자 목소리 수집</strong>이 필요한 시점.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">고민과 시도</div>
+      <div class="card-title">전례 없는 채널 도입,<br>3가지 논리로 설득</div>
+      <div class="card-body">학보사 최초 on국민 앱 K-Talk 도입 제안. <strong>정당성·부가효과·표본 필요성</strong>으로 교수님·담당자 설득 후 허가 획득.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">배운 점</div>
+      <div class="card-title">데이터는 다음 행동의<br>근거로 쓰여야 완성</div>
+      <div class="card-body">800명 응답에서 SNS 활성화 요구(40.5%) 발견 → 콘텐츠·이벤트 개편 실행. <strong>리서치 결과가 실제 변화로 이어질 때</strong> 비로소 의미 있음.</div>
+    </div>
+    <div class="card warn">
+      <div class="card-label">가장 아쉬웠던 판단</div>
+      <div class="card-title">1000호에 1000명,<br>측정 체계 없이 개편</div>
+      <div class="card-body">K-Talk에만 집중해 1000명 미달성. SNS 개편 후 <strong>게시물별 도달률·저장수 트래킹 부재</strong>로 다음 개편에 데이터 활용 불가.</div>
+    </div>
+  </div>
+
+  <div class="footer-row">
+    <span class="footer-name">양새람 · UX Research Operations Manager 지원</span>
+    <span class="footer-page">02 / 03</span>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 3 — 이콘모니
+════════════════════════════════════════════ -->
+<div class="page" id="p3">
+
+  <div class="top-label">
+    <span class="num">PROJECT 03</span>
+    <div class="divider"></div>
+    <span class="tag">Service Planning · PM · User Testing</span>
+  </div>
+
+  <div class="hero">
+    <div class="hero-company">SeSAC 핀테크 과정 — 이콘모니 · 기획자·PM · 2025.02 – 2025.04</div>
+    <h1 class="hero-title">리서치와 비즈니스 맥락을 함께 보며<br><em>대상을 수상</em>한 금융 AI 서비스</h1>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-val">5인 PM</div>
+      <div class="metric-label">전체 기획·방향 주도</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val" data-count="pct" data-to="4.0">4.0/5.0</div>
+      <div class="metric-label">베타테스트 만족도</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val">대상</div>
+      <div class="metric-label">부트캠프 내 수상</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val">GPT API</div>
+      <div class="metric-label">경제 퀴즈 + 챗봇 구현</div>
+    </div>
+  </div>
+
+  <div class="split col-3-2" style="margin-bottom:28px;">
+    <div>
+      <div class="section-heading">주요 판단 과정</div>
+      <div class="three-col" style="margin-bottom:0;">
+        <div class="decision-box">
+          <div class="decision-tag">퀴즈 형식</div>
+          <div class="decision-from">OX 퀴즈</div>
+          <div class="decision-to">수수께끼 형식</div>
+          <div class="decision-reason">준비 비용 높고 학습 효과 낮음. 힌트 단계별 제공 구조로 전환.</div>
+        </div>
+        <div class="decision-box">
+          <div class="decision-tag">기회 횟수</div>
+          <div class="decision-from">10번 → 3번 검토</div>
+          <div class="decision-to">5번 확정</div>
+          <div class="decision-reason">10번은 지루함, 3번은 실패율 높음. 베타테스트 결과로 5번 검증.</div>
+        </div>
+        <div class="decision-box">
+          <div class="decision-tag">데이터 소스</div>
+          <div class="decision-from">빅카인즈 API</div>
+          <div class="decision-to">네이버 뉴스 크롤링</div>
+          <div class="decision-reason">유료 확인 후 대안으로 빠르게 전환. 제약 안에서 재설계.</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px; height:100%;">
+      <div class="img-placeholder" style="flex:1; min-height:85px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>수상 화면 삽입</span>
+      </div>
+      <div class="img-placeholder" style="flex:1; min-height:85px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>앱/서비스 화면 삽입</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="beta-row">
+    <div class="beta-box">
+      <div class="beta-num" data-count="to" data-from="0" data-to="20" data-suffix="명">20명</div>
+      <div class="beta-label">베타테스트 참여자</div>
+      <div class="beta-sub">팀원 각자 지인 모집<br>20대 타겟 중심</div>
+    </div>
+    <div class="beta-box">
+      <div class="beta-num" data-count="pct" data-to="4.0">4.0</div>
+      <div class="beta-label">평균 만족도 (5점 만점)</div>
+      <div class="beta-sub">기회 횟수 5번 확정<br>핵심 근거</div>
+    </div>
+    <div class="beta-box">
+      <div class="beta-num">대상</div>
+      <div class="beta-label">부트캠프 내 수상</div>
+      <div class="beta-sub">전체 팀 중 최우수<br>기획·완성도 평가</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-label">배경 · 문제 원인</div>
+      <div class="card-title">경제 공부,<br>팀 공통의 어려움에서 출발</div>
+      <div class="card-body"><strong>팀이 공감하는 문제에서 출발</strong>한 덕분에 아이디어 합의 속도가 빠르고 게이미피케이션 방향도 자연스럽게 수렴.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">고민과 시도</div>
+      <div class="card-title">형식·횟수·데이터까지<br>모든 판단에 근거 제시</div>
+      <div class="card-body">OX→수수께끼, 10번→5번, 빅카인즈→크롤링까지 <strong>매 결정마다 팀원들과 함께 이유 검토</strong> 후 베타테스트로 검증.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">배운 점</div>
+      <div class="card-title">좋은 리서치는 비즈니스<br>맥락과 함께 읽힐 때 완성</div>
+      <div class="card-body"><strong>리서치 결과는 수익성·실제 니즈 강도 등 비즈니스 맥락과 함께 해석</strong>될 때 올바른 방향 설정이 가능함.</div>
+    </div>
+    <div class="card warn">
+      <div class="card-label">가장 아쉬웠던 판단</div>
+      <div class="card-title">데이터 해석의 범위를<br>좁게 가져간 것</div>
+      <div class="card-body"><strong>비즈니스 수익성과 실제 니즈 강도까지 함께 분석하지 못해</strong> 타겟 수정이 늦어짐. 처음부터 리서치와 비즈니스 맥락을 병행 검토했어야 함.</div>
+    </div>
+  </div>
+
+  <div class="footer-row">
+    <span class="footer-name">양새람 · UX Research Operations Manager 지원</span>
+    <span class="footer-page">03 / 03</span>
+  </div>
+
+</div>
+
+<script>
+// ── 1. SCROLL PROGRESS BAR ──────────────────────
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  progressBar.style.width = (scrollTop / docHeight * 100) + '%';
+});
+
+// ── 2. PAGE FADE-IN ON SCROLL ───────────────────
+const pages = document.querySelectorAll('.page');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.08 });
+pages.forEach(p => observer.observe(p));
+
+// ── 3. NAV ACTIVE STATE ─────────────────────────
+const navLinks = document.querySelectorAll('.nav-link');
+const pageIds = ['p1','p2','p3'];
+const scrollObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const link = document.querySelector(`.nav-link[href="#${e.target.id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { threshold: 0.4 });
+pageIds.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) scrollObserver.observe(el);
+});
+
+// nav smooth scroll
+navLinks.forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(link.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+// ── 4. COUNT-UP ANIMATION ───────────────────────
+function animateCount(el) {
+  const type = el.dataset.count;
+  const to   = parseFloat(el.dataset.to);
+  const from = parseFloat(el.dataset.from || 0);
+  const suffix = el.dataset.suffix || '';
+  const duration = 900;
+  const start = performance.now();
+  const original = el.textContent;
+
+  function step(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+    const current = from + (to - from) * ease;
+
+    if (type === 'pct') {
+      el.textContent = (Number.isInteger(to) ? Math.round(current) : current.toFixed(1)) + (suffix || (to < 10 ? '/5.0' : '%'));
+    } else {
+      // 'to' type — show target with suffix
+      if (to >= 10000) {
+        el.textContent = Math.round(current / 10000) + '만' + suffix;
+      } else {
+        el.textContent = Math.round(current) + suffix;
+      }
+    }
+
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = original; // restore exact original
+  }
+  requestAnimationFrame(step);
+}
+
+const countEls = document.querySelectorAll('[data-count]');
+const countObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      animateCount(e.target);
+      countObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+countEls.forEach(el => countObserver.observe(el));
+</script>
+</body>
+</html>
